@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>인간의 몸과 미래기술의 발전현황</title>
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+:root{
+  --bg:#f5f3ee;
+  --panel:#fbfaf7;
+  --ink:#1f2529;
+  --ink-soft:#5b646b;
+  --ink-faint:#8b939a;
+  --line:#cfccc3;
+  --line-soft:#e0ddd5;
+  --accent:#2f6b6b;
+  --sans:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,system-ui,"Malgun Gothic",sans-serif;
+  --mono:"IBM Plex Mono","Pretendard Variable",Pretendard,monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{
+  font-family:var(--sans);
+  background:var(--bg);color:var(--ink);
+  overflow:hidden;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  word-break:keep-all;
+}
+
+.deck{position:fixed;inset:0}
+.slide{
+  position:absolute;inset:0;
+  display:flex;flex-direction:column;
+  padding:60px 84px 74px;
+  opacity:0;visibility:hidden;transform:translateY(12px);
+  transition:opacity .45s ease,transform .45s ease,visibility .45s;
+  background:var(--bg);
+}
+.slide.active{opacity:1;visibility:visible;transform:none;z-index:2}
+@media (max-width:860px){.slide{padding:36px 26px 66px}}
+
+/* ---------- type ---------- */
+h1{font-weight:700;line-height:1.22;letter-spacing:-.025em}
+h2{font-weight:700;font-size:clamp(26px,3.2vw,42px);line-height:1.25;letter-spacing:-.028em;margin-bottom:10px}
+.subhead{font-size:clamp(13.5px,1.45vw,16.5px);color:var(--ink-soft);font-weight:400;max-width:62ch;line-height:1.72;letter-spacing:-.01em}
+p{line-height:1.75}
+
+/* eyebrow: latin numerals in mono, korean in Pretendard */
+.eyebrow{
+  font-size:12.5px;font-weight:500;letter-spacing:.1em;
+  color:var(--accent);
+  display:flex;align-items:center;gap:11px;margin-bottom:16px;
+}
+.eyebrow::before{content:"";width:24px;height:1px;background:var(--accent);flex-shrink:0}
+.eyebrow .num{font-family:var(--mono);font-weight:500;letter-spacing:.06em}
+
+.slide-head{border-bottom:1px solid var(--line);padding-bottom:20px;margin-bottom:30px;flex-shrink:0}
+
+/* ---------- cover ---------- */
+#cover{justify-content:center}
+.cover-grid{display:grid;grid-template-columns:1.45fr 1fr;gap:56px;align-items:center}
+@media (max-width:900px){.cover-grid{grid-template-columns:1fr}}
+.cover-tag{
+  font-size:12.5px;font-weight:500;letter-spacing:.14em;color:var(--accent);
+  margin-bottom:22px;
+}
+.cover-tag .num{font-family:var(--mono)}
+#cover h1{font-size:clamp(32px,5.2vw,64px);margin-bottom:24px}
+.cover-sub{font-size:clamp(14.5px,1.55vw,18px);color:var(--ink-soft);line-height:1.72;max-width:45ch;letter-spacing:-.012em}
+.cover-meta{
+  margin-top:40px;padding-top:24px;border-top:1px solid var(--line);
+  font-size:13px;color:var(--ink-soft);letter-spacing:-.005em;
+  display:flex;flex-wrap:wrap;gap:6px 22px;
+}
+.cover-meta b{color:var(--ink);font-weight:600}
+.cover-meta .rl{color:var(--ink-faint);font-size:11.5px;letter-spacing:.02em;margin-right:3px}
+.cover-vis{aspect-ratio:1;border:1px solid var(--line);background:var(--panel);position:relative;overflow:hidden;border-radius:3px}
+
+/* ---------- layout ---------- */
+.body{flex:1;min-height:0;display:flex;flex-direction:column}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:44px;flex:1;min-height:0}
+.two-col.wide-left{grid-template-columns:1.12fr .88fr}
+.two-col.wide-right{grid-template-columns:.9fr 1.1fr}
+@media (max-width:900px){.two-col{grid-template-columns:1fr;gap:22px;overflow-y:auto}}
+
+.lede{font-size:clamp(14.5px,1.6vw,18px);line-height:1.8;max-width:52ch;letter-spacing:-.014em}
+.lede .hl{color:var(--accent);font-weight:600}
+
+/* definition rows */
+.deflist .row{display:grid;grid-template-columns:96px 1fr;gap:18px;padding:15px 0;border-top:1px solid var(--line-soft)}
+.deflist .row:last-child{border-bottom:1px solid var(--line-soft)}
+.deflist .k{
+  font-size:12.5px;font-weight:600;color:var(--accent);
+  letter-spacing:-.01em;padding-top:3px;line-height:1.4;
+}
+.deflist .k .en{font-family:var(--mono);font-weight:500;font-size:11.5px}
+.deflist .v{font-size:14px;line-height:1.68;color:var(--ink-soft);letter-spacing:-.012em}
+.deflist .v strong{color:var(--ink);font-weight:600}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line-soft);border:1px solid var(--line-soft);margin-top:auto;border-radius:3px;overflow:hidden}
+.stat{background:var(--panel);padding:18px 16px}
+.stat .n{font-size:clamp(22px,2.6vw,32px);font-weight:700;line-height:1;letter-spacing:-.03em;font-feature-settings:"tnum"}
+.stat .n .u{font-size:.48em;color:var(--accent);font-weight:600;margin-left:2px}
+.stat .l{font-size:11.5px;color:var(--ink-soft);margin-top:7px;line-height:1.5;letter-spacing:-.01em}
+
+/* canvas panels */
+.canvas-panel{border:1px solid var(--line);background:var(--panel);border-radius:3px;position:relative;overflow:hidden;min-height:260px}
+.cp-tag{
+  position:absolute;top:11px;left:13px;font-family:var(--mono);font-size:10px;
+  letter-spacing:.11em;color:var(--accent);text-transform:uppercase;z-index:2;
+}
+.cp-cap{
+  position:absolute;left:0;right:0;bottom:0;z-index:2;
+  font-size:11px;color:var(--ink-soft);padding:9px 13px;letter-spacing:-.005em;
+  background:linear-gradient(transparent,rgba(251,250,247,.94) 55%);
+}
+.cp-cap .en{font-family:var(--mono);font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-faint);display:block;margin-bottom:2px}
+
+/* notes */
+.notes{list-style:none}
+.notes li{display:grid;grid-template-columns:76px 1fr;gap:16px;padding:13px 0;border-top:1px solid var(--line-soft);font-size:14px;line-height:1.65;color:var(--ink-soft);letter-spacing:-.012em}
+.notes li:last-child{border-bottom:1px solid var(--line-soft)}
+.notes .idx{font-size:12.5px;font-weight:600;color:var(--accent);padding-top:2px;letter-spacing:-.01em}
+.notes strong{color:var(--ink);font-weight:600}
+
+/* toc */
+.toc{display:grid;grid-template-columns:1fr 1fr;gap:0 56px;flex:1;align-content:center}
+.toc .item{
+  display:grid;grid-template-columns:26px 1fr auto;gap:16px;align-items:baseline;
+  padding:16px 0;border-bottom:1px solid var(--line-soft);cursor:pointer;
+  transition:padding .18s ease,color .18s ease;
+}
+.toc .item:hover{padding-left:7px;color:var(--accent)}
+.toc .item .no{font-family:var(--mono);font-size:12px;color:var(--accent)}
+.toc .item .t{font-size:15.5px;font-weight:500;letter-spacing:-.018em}
+.toc .item .d{font-family:var(--mono);font-size:11px;color:var(--ink-faint)}
+
+/* timeline */
+.tl{position:relative;padding-left:22px}
+.tl::before{content:"";position:absolute;left:4px;top:8px;bottom:8px;width:1px;background:var(--line)}
+.tl .ev{position:relative;padding:0 0 22px 18px}
+.tl .ev::before{content:"";position:absolute;left:-22px;top:5px;width:9px;height:9px;border-radius:50%;background:var(--bg);border:2px solid var(--accent)}
+.tl .ev .yr{font-size:12.5px;font-weight:600;color:var(--accent);letter-spacing:-.01em}
+.tl .ev .tx{font-size:14px;color:var(--ink-soft);line-height:1.65;margin-top:4px;letter-spacing:-.012em}
+.tl .ev .tx b{color:var(--ink);font-weight:600}
+
+/* closing */
+.thanks{flex:1;display:flex;flex-direction:column;justify-content:center;position:relative}
+.thanks-main{flex:1;display:flex;flex-direction:column;justify-content:center}
+.big-thanks{
+  font-size:clamp(56px,11vw,150px);font-weight:700;
+  letter-spacing:-.045em;line-height:1;margin:6px 0 0;
+}
+.thanks-sub{font-size:clamp(14px,1.5vw,17px);color:var(--ink-soft);margin-top:22px;letter-spacing:-.014em}
+.thanks-refs{
+  border-top:1px solid var(--line);padding-top:18px;margin-top:26px;
+  display:grid;grid-template-columns:auto 1fr;gap:34px;align-items:start;
+}
+.refs-label{font-size:11.5px;font-weight:600;color:var(--accent);letter-spacing:.06em;padding-top:2px;white-space:nowrap}
+.refs{list-style:none;font-size:12px;color:var(--ink-faint);line-height:1.7;letter-spacing:-.012em;
+  columns:2;column-gap:40px}
+.refs li{padding-left:15px;position:relative;break-inside:avoid}
+.refs li::before{content:"—";position:absolute;left:0;color:var(--line)}
+@media (max-width:860px){.refs{columns:1}.thanks-refs{grid-template-columns:1fr;gap:10px}}
+.section-list .it{padding:14px 0;border-top:1px solid var(--line-soft);font-size:14.5px;line-height:1.65;letter-spacing:-.014em}
+.section-list .it:last-child{border-bottom:1px solid var(--line-soft)}
+.section-list .it b{font-weight:600}
+.section-list .it span{color:var(--ink-soft);font-size:13.5px}
+
+/* chrome */
+.chrome{
+  position:fixed;left:0;right:0;bottom:0;z-index:20;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:15px 32px;background:linear-gradient(transparent,var(--bg) 42%);
+  font-size:12px;color:var(--ink-faint);pointer-events:none;letter-spacing:-.005em;
+}
+.nav{display:flex;align-items:center;gap:12px;pointer-events:auto}
+.nav button{
+  font-family:var(--mono);font-size:13px;background:var(--panel);
+  border:1px solid var(--line);color:var(--ink);width:32px;height:29px;
+  border-radius:3px;cursor:pointer;transition:.15s;
+}
+.nav button:hover{background:var(--accent);color:#fff;border-color:var(--accent)}
+.nav button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.counter{font-family:var(--mono);min-width:54px;text-align:center;letter-spacing:.06em;color:var(--ink-soft)}
+.kbd{font-family:var(--mono);font-size:10px;opacity:.65}
+.progress{position:fixed;top:0;left:0;height:2px;background:var(--accent);z-index:30;transition:width .45s ease}
+
+@media (prefers-reduced-motion:reduce){
+  .slide{transition:opacity .01s}
+  .progress{transition:none}
+}
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<div class="deck" id="deck">
+
+  <!-- 1 COVER -->
+  <section class="slide active" id="cover">
+    <div class="cover-grid">
+      <div>
+        <div class="cover-tag">미래기술 조사 · <span class="num">2025</span></div>
+        <h1>인간의 몸과<br>미래기술의 발전현황</h1>
+        <p class="cover-sub">웨어러블 디바이스부터 인공장기, 뇌-컴퓨터 인터페이스까지. 인체의 기능을 측정하고 보조하며 대체하는 기술이 어디까지 왔는지 정리한다.</p>
+        <div class="cover-meta">
+          <span><span class="rl">발표</span><b>김도훈</b></span>
+          <span><span class="rl">디자인</span><b>노영훈</b></span>
+          <span><span class="rl">제작</span><b>김요한 · 백준우</b></span>
+          <span><span class="rl">기록</span><b>김현찬</b></span>
+        </div>
+      </div>
+      <div class="cover-vis">
+        <div class="cp-tag">Beating · 72 BPM</div>
+        <div id="heartCanvas" style="width:100%;height:100%"></div>
+        <div class="cp-cap"><span class="en">Cardiac Model</span>박동하는 심장 3D 모델</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 TOC -->
+  <section class="slide" id="toc">
+    <div class="slide-head">
+      <div class="eyebrow">목차</div>
+      <h2>다루는 기술</h2>
+    </div>
+    <div class="toc" id="tocList"></div>
+  </section>
+
+  <!-- 3 INTRO -->
+  <section class="slide" id="intro">
+    <div class="slide-head">
+      <div class="eyebrow">서론 · <span class="num">01</span></div>
+      <h2>왜 인간의 몸인가</h2>
+    </div>
+    <div class="body two-col">
+      <div>
+        <p class="lede">의료와 공학, 정보기술의 경계가 허물어지면서 기술의 초점은 인체의 <span class="hl">측정 · 보조 · 대체</span>로 옮겨가고 있다. 몸의 신호를 실시간으로 읽고, 손상된 기능을 기계로 보완하며, 나아가 장기 자체를 만들어 낸다.</p>
+        <ul class="notes" style="margin-top:24px">
+          <li><span class="idx">측정한다</span><span>몸이 보내는 신호를 데이터로 바꾼다. <strong>웨어러블 · 바이오센서</strong></span></li>
+          <li><span class="idx">보조한다</span><span>부족하거나 잃은 기능을 기계로 채운다. <strong>의수 · 외골격 · BCI</strong></span></li>
+          <li><span class="idx">대체한다</span><span>손상된 조직과 장기를 새로 만든다. <strong>인공장기 · 유전자 편집</strong></span></li>
+        </ul>
+      </div>
+      <div class="body" style="justify-content:flex-end">
+        <div class="stats">
+          <div class="stat"><div class="n">4.4<span class="u">억</span></div><div class="l">2024년 웨어러블 기기 세계 출하량(대)</div></div>
+          <div class="stat"><div class="n">10<span class="u">만+</span></div><div class="l">누적 인공심장 이식 사례(추정)</div></div>
+          <div class="stat"><div class="n">1<span class="u">위</span></div><div class="l">고령화가 이끄는 헬스케어 성장 분야</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 WEARABLE -->
+  <section class="slide" id="wearable">
+    <div class="slide-head">
+      <div class="eyebrow">발전현황 · <span class="num">02</span></div>
+      <h2>웨어러블 디바이스</h2>
+      <p class="subhead">몸에 붙이거나 착용해 생체신호를 실시간으로 측정하는 기술. 병원 밖에서의 상시 건강 모니터링을 가능하게 한다.</p>
+    </div>
+    <div class="body two-col wide-right">
+      <div>
+        <div class="deflist">
+          <div class="row"><div class="k">스마트워치</div><div class="v"><strong>심박 · 심전도 · 혈중 산소</strong>를 손목에서 측정. 심방세동 등 부정맥 감지 기능이 의료기기 인증을 받는 수준까지 발전했다.</div></div>
+          <div class="row"><div class="k">연속혈당<span class="en"> CGM</span></div><div class="v">피부에 부착한 센서가 <strong>혈당을 24시간 자동 측정</strong>. 채혈 없이 당뇨 관리가 가능해졌다.</div></div>
+          <div class="row"><div class="k">스마트 패치</div><div class="v">땀 · 체온 · 수분을 분석하는 <strong>피부 부착형 센서</strong>. 얇고 유연해 일상 착용 부담이 적다.</div></div>
+          <div class="row"><div class="k">스마트 의류</div><div class="v">섬유에 센서를 직조해 <strong>자세 · 근전도 · 호흡</strong>을 측정. 재활과 스포츠 분야에 활용된다.</div></div>
+        </div>
+      </div>
+      <div class="canvas-panel">
+        <div class="cp-tag">Live · Signal</div>
+        <div id="waveCanvas" style="width:100%;height:100%"></div>
+        <div class="cp-cap"><span class="en">Bio-signal Monitoring</span>실시간 생체신호 측정</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 ORGAN -->
+  <section class="slide" id="organ">
+    <div class="slide-head">
+      <div class="eyebrow">발전현황 · <span class="num">03</span></div>
+      <h2>인공장기와 3D 바이오프린팅</h2>
+      <p class="subhead">기증 장기 부족 문제를 해결하기 위해, 손상된 장기를 기계로 대체하거나 세포로 직접 만들어 내는 기술.</p>
+    </div>
+    <div class="body two-col wide-left">
+      <div>
+        <div class="deflist">
+          <div class="row"><div class="k">인공심장</div><div class="v"><strong>완전 이식형 인공심장</strong>이 이식 대기 환자의 생명을 연장한다. 기계 펌프 기반에서 점차 소형화 · 저전력화되고 있다.</div></div>
+          <div class="row"><div class="k">바이오프린팅</div><div class="v">환자 자신의 세포를 <strong>바이오 잉크</strong>로 삼아 조직을 층층이 인쇄. 거부반응 위험이 낮은 맞춤형 장기를 목표로 한다.</div></div>
+          <div class="row"><div class="k">오가노이드</div><div class="v">줄기세포로 배양한 <strong>미니 장기</strong>. 신약 실험과 장기 재생 연구에 쓰인다.</div></div>
+        </div>
+        <ul class="notes" style="margin-top:18px">
+          <li><span class="idx">현재</span><span>혈관 · 피부 · 연골 등 <strong>단순 조직</strong> 인쇄는 실용화 단계에 진입했다.</span></li>
+          <li><span class="idx">과제</span><span>심장 · 신장 같은 <strong>복잡한 장기</strong>는 혈관망 구현이 최대 난제다.</span></li>
+        </ul>
+      </div>
+      <div class="canvas-panel">
+        <div class="cp-tag">Layer · Printing</div>
+        <div id="printCanvas" style="width:100%;height:100%"></div>
+        <div class="cp-cap"><span class="en">Bioprinting Process</span>세포를 층층이 쌓아 조직을 인쇄한다</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 BCI -->
+  <section class="slide" id="bci">
+    <div class="slide-head">
+      <div class="eyebrow">발전현황 · <span class="num">04</span></div>
+      <h2>뇌-컴퓨터 인터페이스 (BCI)</h2>
+      <p class="subhead">뇌의 전기신호를 읽어 기계를 제어하거나, 반대로 뇌에 신호를 전달하는 기술. 마비 환자의 의사소통과 운동 회복을 목표로 한다.</p>
+    </div>
+    <div class="body two-col wide-right">
+      <div>
+        <div class="deflist">
+          <div class="row"><div class="k">침습형</div><div class="v">뇌에 <strong>미세 전극</strong>을 삽입해 신호를 정밀하게 읽는다. 생각만으로 커서와 로봇팔을 움직인 임상 사례가 보고됐다.</div></div>
+          <div class="row"><div class="k">비침습형</div><div class="v">두피에 부착하는 <strong>EEG 헤드셋</strong>. 수술이 필요 없으나 신호 해상도가 낮다.</div></div>
+          <div class="row"><div class="k">응용</div><div class="v"><strong>마비 환자의 의사 표현</strong>, 인공 팔다리 제어, 뇌질환 치료 등으로 확장되고 있다.</div></div>
+        </div>
+      </div>
+      <div class="canvas-panel">
+        <div class="cp-tag">Signal · Firing</div>
+        <div id="brainCanvas" style="width:100%;height:100%"></div>
+        <div class="cp-cap"><span class="en">Neural Signal Transmission</span>뉴런 사이를 오가는 전기신호</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7 PROSTHETIC -->
+  <section class="slide" id="prosthetic">
+    <div class="slide-head">
+      <div class="eyebrow">발전현황 · <span class="num">05</span></div>
+      <h2>스마트 의수 · 의족과 외골격 로봇</h2>
+      <p class="subhead">잃어버린 신체 기능을 기계로 보조하고 복원하는 기술. 근육 신호를 읽어 자연스럽게 움직이는 단계에 이르렀다.</p>
+    </div>
+    <div class="body two-col">
+      <div>
+        <ul class="notes">
+          <li><span class="idx">근전 제어</span><span>남은 근육의 <strong>전기신호(EMG)</strong>를 읽어 손가락을 개별 제어하는 전자 의수.</span></li>
+          <li><span class="idx">감각 피드백</span><span>센서로 촉각과 압력을 감지해 <strong>느끼는 의수</strong>를 구현하는 연구가 진행 중이다.</span></li>
+          <li><span class="idx">외골격</span><span>몸에 착용하는 <strong>로봇 골격</strong>이 하반신 마비 환자의 보행을 돕고, 산업 현장의 근력을 보조한다.</span></li>
+          <li><span class="idx">골격 통합</span><span>뼈에 직접 연결하는 <strong>골격 결합형 의족</strong>으로 착용감과 제어력을 높인다.</span></li>
+        </ul>
+      </div>
+      <div class="canvas-panel">
+        <div class="cp-tag">Grip · Motion</div>
+        <div id="armCanvas" style="width:100%;height:100%"></div>
+        <div class="cp-cap"><span class="en">Myoelectric Hand</span>근육 신호를 받아 쥐고 펴는 전자 의수</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8 GENE -->
+  <section class="slide" id="gene">
+    <div class="slide-head">
+      <div class="eyebrow">발전현황 · <span class="num">06</span></div>
+      <h2>유전자 편집과 나노의학</h2>
+      <p class="subhead">몸을 이루는 가장 작은 단위인 유전자와 세포 수준에서 질병을 다루는 기술.</p>
+    </div>
+    <div class="body two-col wide-right">
+      <div>
+        <div class="deflist">
+          <div class="row"><div class="k"><span class="en">CRISPR</span></div><div class="v"><strong>유전자 가위</strong>로 DNA의 특정 부위를 잘라 교정한다. 유전 질환 치료제가 실제로 승인되기 시작했다.</div></div>
+          <div class="row"><div class="k">나노로봇</div><div class="v">혈관을 따라 이동하며 <strong>약물을 표적에 전달</strong>하거나 진단하는 초소형 장치. 아직 초기 연구 단계다.</div></div>
+          <div class="row"><div class="k"><span class="en">mRNA</span></div><div class="v">세포에 <strong>설계도를 전달</strong>해 원하는 단백질을 만들게 하는 기술. 백신을 넘어 치료제로 확장 중이다.</div></div>
+        </div>
+        <ul class="notes" style="margin-top:18px">
+          <li><span class="idx">쟁점</span><span>배아 유전자 편집 등 <strong>생명윤리 논의</strong>가 기술 발전과 함께 요구된다.</span></li>
+        </ul>
+      </div>
+      <div class="canvas-panel">
+        <div class="cp-tag">Editing · CRISPR</div>
+        <div id="dnaCanvas" style="width:100%;height:100%"></div>
+        <div class="cp-cap"><span class="en">Targeted Gene Editing</span>표적 염기쌍을 찾아 교정한다</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9 OUTLOOK -->
+  <section class="slide" id="outlook">
+    <div class="slide-head">
+      <div class="eyebrow">전망 · <span class="num">07</span></div>
+      <h2>전망과 정리</h2>
+      <p class="subhead">각 기술은 독립적으로 발전하다 점차 융합하고 있다. 데이터와 인공지능이 결합하면서 측정에서 대체로 이어지는 흐름이 뚜렷해진다.</p>
+    </div>
+    <div class="body two-col">
+      <div class="tl">
+        <div class="ev"><div class="yr">현재</div><div class="tx"><b>웨어러블, 연속혈당, 전자 의수</b>가 일상과 임상에 정착했다.</div></div>
+        <div class="ev"><div class="yr">근미래</div><div class="tx"><b>단순 조직 바이오프린팅과 BCI 임상 확대</b>가 본격화될 전망이다.</div></div>
+        <div class="ev"><div class="yr">장기 과제</div><div class="tx"><b>복잡한 장기 인쇄와 침습형 BCI의 대중화</b>는 기술적 · 윤리적 과제가 남아 있다.</div></div>
+      </div>
+      <div>
+        <div class="section-list">
+          <div class="it"><b>공통 방향</b> — <span>인체 데이터를 인공지능으로 분석해 예측 의료와 맞춤 의료로 나아간다.</span></div>
+          <div class="it"><b>남은 과제</b> — <span>안전성 검증, 높은 비용, 생명윤리와 개인정보 보호.</span></div>
+          <div class="it"><b>의미</b> — <span>질병 치료를 넘어 인간 능력의 확장으로 논의가 옮겨가고 있다.</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10 CLOSING -->
+  <section class="slide" id="closing">
+    <div class="thanks">
+      <div class="thanks-main">
+        <div class="eyebrow">인간의 몸 × 미래기술</div>
+        <h1 class="big-thanks">감사합니다</h1>
+        <p class="thanks-sub">발표자 : 김도훈</p>
+      </div>
+      <div class="thanks-refs">
+        <div class="refs-label">참고자료</div>
+        <ul class="refs">
+          <li>세계보건기구(WHO), 디지털 헬스 동향 보고서</li>
+          <li>국내외 의료기기 인증기관 심전도 · CGM 승인 자료</li>
+          <li>3D 바이오프린팅 및 오가노이드 관련 학술 리뷰</li>
+          <li>뇌-컴퓨터 인터페이스 임상 연구 발표 자료</li>
+          <li>CRISPR 유전자 치료제 승인 관련 발표</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="chrome">
+  <div>인간의 몸 × 미래기술</div>
+  <div class="nav">
+    <span class="kbd">← →</span>
+    <button id="prev" aria-label="이전 슬라이드">‹</button>
+    <span class="counter" id="counter">01 / 10</span>
+    <button id="next" aria-label="다음 슬라이드">›</button>
+  </div>
+</div>
+
+<script>
+/* ================= NAV ================= */
+const slides=[...document.querySelectorAll('.slide')];
+let cur=0;
+const counter=document.getElementById('counter'),progress=document.getElementById('progress');
+function show(n){
+  n=Math.max(0,Math.min(slides.length-1,n));
+  slides.forEach((s,i)=>s.classList.toggle('active',i===n));
+  cur=n;
+  counter.textContent=String(n+1).padStart(2,'0')+' / '+String(slides.length).padStart(2,'0');
+  progress.style.width=(n/(slides.length-1)*100)+'%';
+}
+document.getElementById('next').onclick=()=>show(cur+1);
+document.getElementById('prev').onclick=()=>show(cur-1);
+document.addEventListener('keydown',e=>{
+  if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();show(cur+1);}
+  if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();show(cur-1);}
+  if(e.key==='Home')show(0); if(e.key==='End')show(slides.length-1);
+});
+let tsx=0;
+document.addEventListener('touchstart',e=>tsx=e.changedTouches[0].clientX,{passive:true});
+document.addEventListener('touchend',e=>{const d=e.changedTouches[0].clientX-tsx;if(Math.abs(d)>50)show(cur+(d<0?1:-1));},{passive:true});
+
+const tocData=[
+  ['01','서론 · 왜 인간의 몸인가','intro'],
+  ['02','웨어러블 디바이스','wearable'],
+  ['03','인공장기 · 바이오프린팅','organ'],
+  ['04','뇌-컴퓨터 인터페이스','bci'],
+  ['05','스마트 의수 · 외골격','prosthetic'],
+  ['06','유전자 편집 · 나노의학','gene'],
+  ['07','전망과 정리','outlook'],
+  ['08','마무리 · 참고자료','closing'],
+];
+const tocList=document.getElementById('tocList');
+tocData.forEach(([no,t,id])=>{
+  const el=document.createElement('div');
+  el.className='item';
+  el.innerHTML='<span class="no">'+no+'</span><span class="t">'+t+'</span><span class="d">›</span>';
+  const target=slides.findIndex(s=>s.id===id);
+  el.onclick=()=>{if(target>=0)show(target);};
+  tocList.appendChild(el);
+});
+
+/* ================= 3D ================= */
+const C={heart:0xa8544c,atria:0x96524d,vessel:0xb9736a,vein:0x6f7f92,accent:0x2f6b6b,
+         metal:0xcfc9bd,tissue:0xc98e84,line:0x8a9694};
+const ticks=[];
+function mk(el){
+  const w=el.clientWidth||340,h=el.clientHeight||340;
+  const r=new THREE.WebGLRenderer({antialias:true,alpha:true});
+  r.setSize(w,h);r.setPixelRatio(Math.min(devicePixelRatio,2));
+  el.appendChild(r.domElement);
+  Object.assign(r.domElement.style,{width:'100%',height:'100%',display:'block'});
+  const cam=new THREE.PerspectiveCamera(40,w/h,0.1,100);
+  const sc=new THREE.Scene();
+  sc.add(new THREE.AmbientLight(0xffffff,0.62));
+  const a=new THREE.DirectionalLight(0xffffff,0.85);a.position.set(3,5,5);sc.add(a);
+  const b=new THREE.DirectionalLight(0xe6efec,0.4);b.position.set(-4,-1,-3);sc.add(b);
+  const c=new THREE.DirectionalLight(0xffffff,0.22);c.position.set(0,-4,2);sc.add(c);
+  new ResizeObserver(()=>{const W=el.clientWidth,H=el.clientHeight;if(!W||!H)return;
+    r.setSize(W,H);cam.aspect=W/H;cam.updateProjectionMatrix();}).observe(el);
+  return {r,cam,sc};
+}
+
+/* ---- anatomical heart ---- */
+function ventricleGeo(){
+  const g=new THREE.SphereGeometry(1,88,64);
+  const pos=g.attributes.position,v=new THREE.Vector3();
+  for(let i=0;i<pos.count;i++){
+    v.fromBufferAttribute(pos,i);
+    const t=(v.y+1)/2, th=Math.atan2(v.z,v.x);
+    let R=Math.pow(t,0.58)*(1-0.30*Math.pow(t,3.2))*1.62;
+    R*=(1+0.14*Math.cos(th)-0.05*Math.cos(2*th));
+    const groove=Math.exp(-Math.pow((th-Math.PI*0.62)/0.34,2))+Math.exp(-Math.pow((th+Math.PI*0.38)/0.34,2));
+    R*=(1-0.07*groove*Math.min(1,t*1.6));
+    pos.setXYZ(i,Math.cos(th)*R,(t*2-1)*1.28+0.06,Math.sin(th)*R);
+  }
+  g.computeVertexNormals();return g;
+}
+function tubeMesh(pts,rad,mat){
+  const cv=new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(...p)));
+  return new THREE.Mesh(new THREE.TubeGeometry(cv,44,rad,16,false),mat);
+}
+function buildHeart(){
+  const el=document.getElementById('heartCanvas');if(!el)return;
+  const o=mk(el);o.cam.position.set(0,0,9.4);
+  const hM=new THREE.MeshStandardMaterial({color:C.heart,roughness:0.62,metalness:0.02});
+  const aM=new THREE.MeshStandardMaterial({color:C.atria,roughness:0.68});
+  const vM=new THREE.MeshStandardMaterial({color:C.vessel,roughness:0.6});
+  const nM=new THREE.MeshStandardMaterial({color:C.vein,roughness:0.6});
+  const grp=new THREE.Group(),beat=new THREE.Group();
+  beat.add(new THREE.Mesh(ventricleGeo(),hM));
+  [[-0.52,0.12,0.56],[0.56,-0.05,0.48]].forEach(([x,z,s])=>{
+    const a=new THREE.Mesh(new THREE.SphereGeometry(s,36,28),aM);
+    a.scale.set(1,0.78,0.92);a.position.set(x,1.16,z);beat.add(a);
+  });
+  grp.add(beat);
+  grp.add(tubeMesh([[-0.1,1.1,0.1],[0,1.85,0.05],[0.15,2.35,-0.15],[-0.25,2.6,-0.5],[-0.75,2.35,-0.7],[-0.85,1.7,-0.75]],0.20,vM));
+  grp.add(tubeMesh([[0.35,1.2,0.35],[0.45,1.9,0.3],[0.6,2.3,0]],0.17,vM));
+  grp.add(tubeMesh([[0.8,1.3,-0.15],[0.95,2.0,-0.2],[1.0,2.5,-0.25]],0.13,nM));
+  grp.add(tubeMesh([[0.75,0.9,-0.2],[0.95,0.3,-0.3],[1.0,-0.2,-0.35]],0.12,nM));
+  grp.rotation.z=0.16;grp.rotation.x=-0.06;grp.position.y=-0.5;
+  o.sc.add(grp);
+  let ph=0;
+  ticks.push(()=>{
+    ph=(ph+0.0086)%1;
+    let s;
+    if(ph<0.06) s=1+0.012*Math.sin(ph/0.06*Math.PI);
+    else if(ph<0.34) s=1-0.085*Math.sin((ph-0.06)/0.28*Math.PI);
+    else s=1+0.004*Math.sin((ph-0.34)/0.66*Math.PI);
+    beat.scale.set(s,1-(1-s)*1.6,s);
+    grp.rotation.y+=0.0016;
+    o.r.render(o.sc,o.cam);
+  });
+}
+
+/* ---- bioprinting: nozzle lays down layers ---- */
+function buildPrint(){
+  const el=document.getElementById('printCanvas');if(!el)return;
+  const o=mk(el);o.cam.position.set(3.6,2.6,4.4);o.cam.lookAt(0,0.2,0);
+  const grp=new THREE.Group();
+  // build plate
+  const plate=new THREE.Mesh(new THREE.CylinderGeometry(1.75,1.75,0.1,48),
+    new THREE.MeshStandardMaterial({color:0xdedad0,roughness:0.7,metalness:0.2}));
+  plate.position.y=-0.9;grp.add(plate);
+  // grid on plate
+  const grid=new THREE.GridHelper(3.2,12,C.accent,0xc8c4ba);
+  grid.position.y=-0.845;grid.material.opacity=0.3;grid.material.transparent=true;grp.add(grid);
+  // nozzle
+  const nozM=new THREE.MeshStandardMaterial({color:C.metal,roughness:0.35,metalness:0.6});
+  const noz=new THREE.Group();
+  noz.add(new THREE.Mesh(new THREE.CylinderGeometry(0.13,0.13,0.6,16),nozM));
+  const tip=new THREE.Mesh(new THREE.ConeGeometry(0.13,0.26,16),nozM);tip.position.y=-0.42;noz.add(tip);
+  grp.add(noz);
+  // printed rings accumulate
+  const tisM=new THREE.MeshStandardMaterial({color:C.tissue,roughness:0.62});
+  const layers=[];const LAYERS=16,SEG=42;
+  for(let i=0;i<LAYERS;i++){
+    const y=-0.82+i*0.105;
+    const rad=0.95*(1-0.30*Math.pow(Math.abs(i/LAYERS-0.42)*2.1,2));
+    const ring=new THREE.Mesh(new THREE.TorusGeometry(rad,0.052,8,SEG),tisM);
+    ring.rotation.x=Math.PI/2;ring.position.y=y;
+    ring.visible=false;
+    grp.add(ring);layers.push({m:ring,y,rad});
+  }
+  o.sc.add(grp);
+  let t=0;
+  ticks.push(()=>{
+    t+=0.0055;
+    const cyc=t%1.18;                       // full print then reset
+    const prog=Math.min(cyc/1.0,1);
+    const li=Math.floor(prog*LAYERS);
+    layers.forEach((L,i)=>{
+      L.m.visible=i<li;
+      if(i===li-1){L.m.scale.setScalar(1);}
+    });
+    // partial ring being drawn -> nozzle circles
+    if(li<LAYERS){
+      const L=layers[li];
+      const ang=(prog*LAYERS%1)*Math.PI*2;
+      noz.position.set(Math.cos(ang)*L.rad,L.y+0.55,Math.sin(ang)*L.rad);
+      noz.visible=true;
+    } else noz.visible=false;
+    grp.rotation.y+=0.0022;
+    o.r.render(o.sc,o.cam);
+  });
+}
+
+/* ---- brain: signals propagate along edges ---- */
+function buildBrain(){
+  const el=document.getElementById('brainCanvas');if(!el)return;
+  const o=mk(el);o.cam.position.set(0,0,6.2);
+  const grp=new THREE.Group();
+  const pts=[],edges=[];
+  for(let i=0;i<80;i++){
+    const ph=Math.acos(2*Math.random()-1),th=Math.random()*Math.PI*2,r=1.75+Math.random()*0.2;
+    pts.push(new THREE.Vector3(Math.sin(ph)*Math.cos(th)*r*1.18,Math.cos(ph)*r*0.88,Math.sin(ph)*Math.sin(th)*r));
+  }
+  const nodeM=new THREE.MeshStandardMaterial({color:C.accent,roughness:0.45});
+  const nodes=pts.map(p=>{const m=new THREE.Mesh(new THREE.SphereGeometry(0.05,10,10),nodeM.clone());m.position.copy(p);grp.add(m);return m;});
+  const lm=new THREE.LineBasicMaterial({color:C.line,transparent:true,opacity:0.22});
+  for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++){
+    if(pts[i].distanceTo(pts[j])<0.92&&Math.random()<0.55){
+      grp.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([pts[i],pts[j]]),lm));
+      edges.push([i,j]);
+    }
+  }
+  // travelling signals
+  const sigM=new THREE.MeshBasicMaterial({color:0xd4564a});
+  const sigs=[];
+  for(let i=0;i<14;i++){
+    const m=new THREE.Mesh(new THREE.SphereGeometry(0.075,10,10),sigM);
+    grp.add(m);
+    sigs.push({m,e:Math.floor(Math.random()*edges.length),t:Math.random(),sp:0.012+Math.random()*0.02});
+  }
+  o.sc.add(grp);
+  ticks.push(()=>{
+    sigs.forEach(s=>{
+      s.t+=s.sp;
+      if(s.t>=1){s.t=0;s.e=Math.floor(Math.random()*edges.length);}
+      const [a,b]=edges[s.e];
+      s.m.position.lerpVectors(pts[a],pts[b],s.t);
+      const fade=Math.sin(s.t*Math.PI);
+      s.m.scale.setScalar(0.5+fade*0.9);
+      // light up destination node briefly
+      if(s.t>0.93) nodes[b].material.color.setHex(0xd4564a);
+    });
+    nodes.forEach(n=>n.material.color.lerp(new THREE.Color(C.accent),0.045));
+    grp.rotation.y+=0.0022;
+    o.r.render(o.sc,o.cam);
+  });
+}
+
+/* ---- DNA: helix with travelling CRISPR edit ---- */
+function buildDNA(){
+  const el=document.getElementById('dnaCanvas');if(!el)return;
+  const o=mk(el);o.cam.position.set(0,0,6.8);
+  const grp=new THREE.Group();
+  const N=18;
+  const mA=new THREE.MeshStandardMaterial({color:C.accent,roughness:0.45});
+  const mB=new THREE.MeshStandardMaterial({color:0xa8544c,roughness:0.45});
+  const mR=new THREE.MeshStandardMaterial({color:0x9aa4a2,roughness:0.6});
+  const rungs=[];
+  for(let i=0;i<N;i++){
+    const t=i/N*Math.PI*4.2, y=(i-N/2)*0.36;
+    const x1=Math.cos(t)*1.02,z1=Math.sin(t)*1.02;
+    const x2=Math.cos(t+Math.PI)*1.02,z2=Math.sin(t+Math.PI)*1.02;
+    const s1=new THREE.Mesh(new THREE.SphereGeometry(0.145,14,14),mA.clone());s1.position.set(x1,y,z1);grp.add(s1);
+    const s2=new THREE.Mesh(new THREE.SphereGeometry(0.145,14,14),mB.clone());s2.position.set(x2,y,z2);grp.add(s2);
+    const len=Math.hypot(x1-x2,z1-z2);
+    const rg=new THREE.Mesh(new THREE.CylinderGeometry(0.035,0.035,len,6),mR.clone());
+    rg.position.set(0,y,0);
+    rg.rotation.set(0,0,Math.PI/2);
+    rg.rotation.y=-t;
+    grp.add(rg);
+    rungs.push({rg,s1,s2,y});
+  }
+  // edit marker ring
+  const mark=new THREE.Mesh(new THREE.TorusGeometry(1.32,0.028,8,48),
+    new THREE.MeshBasicMaterial({color:0xd4564a}));
+  mark.rotation.x=Math.PI/2;grp.add(mark);
+  o.sc.add(grp);
+  const yMin=-N/2*0.36-0.2,yMax=(N/2)*0.36+0.2;
+  let p=0;
+  ticks.push(()=>{
+    p=(p+0.0022)%1;
+    const my=yMin+(yMax-yMin)*p;
+    mark.position.y=my;
+    rungs.forEach(r=>{
+      const d=Math.abs(r.y-my);
+      const hot=Math.max(0,1-d/0.30);
+      const edited=r.y<my-0.05;
+      const tgt=new THREE.Color(edited?0x2f6b6b:0x9aa4a2).lerp(new THREE.Color(0xd4564a),hot);
+      r.rg.material.color.copy(tgt);
+      r.rg.scale.setScalar(1+hot*0.9);
+      r.s1.scale.setScalar(1+hot*0.35);
+      r.s2.scale.setScalar(1+hot*0.35);
+    });
+    grp.rotation.y+=0.0055;
+    o.r.render(o.sc,o.cam);
+  });
+}
+
+/* ---- prosthetic hand: opens & closes ---- */
+function buildArm(){
+  const el=document.getElementById('armCanvas');if(!el)return;
+  const o=mk(el);o.cam.position.set(1.5,0.5,4.3);o.cam.lookAt(0,-0.15,0);
+  const met=new THREE.MeshStandardMaterial({color:C.metal,roughness:0.34,metalness:0.55});
+  const jnt=new THREE.MeshStandardMaterial({color:C.accent,roughness:0.42,metalness:0.25});
+  const grp=new THREE.Group();
+  // forearm stub — the hand is the subject, not the arm
+  const fa=new THREE.Mesh(new THREE.CylinderGeometry(0.3,0.36,0.7,24),met);fa.position.y=0.85;grp.add(fa);
+  const wr=new THREE.Mesh(new THREE.SphereGeometry(0.3,20,20),jnt);wr.position.y=0.4;grp.add(wr);
+  // palm
+  const palm=new THREE.Group();palm.position.y=0.1;
+  const pm=new THREE.Mesh(new THREE.BoxGeometry(0.95,0.62,0.3),met);
+  pm.position.y=-0.2;palm.add(pm);
+  grp.add(palm);
+  // 4 fingers, 2 joints each
+  const fingers=[];
+  for(let f=0;f<4;f++){
+    const base=new THREE.Group();
+    base.position.set(-0.345+f*0.23,-0.5,0);
+    const p1=new THREE.Mesh(new THREE.BoxGeometry(0.115,0.34,0.13),met);p1.position.y=-0.17;base.add(p1);
+    const k=new THREE.Mesh(new THREE.SphereGeometry(0.072,12,12),jnt);k.position.y=-0.34;base.add(k);
+    const seg2=new THREE.Group();seg2.position.y=-0.34;
+    const p2=new THREE.Mesh(new THREE.BoxGeometry(0.1,0.3,0.115),met);p2.position.y=-0.15;seg2.add(p2);
+    const tipj=new THREE.Mesh(new THREE.SphereGeometry(0.055,12,12),jnt);tipj.position.y=-0.3;seg2.add(tipj);
+    base.add(seg2);
+    palm.add(base);
+    fingers.push({base,seg2});
+  }
+  // thumb
+  // thumb — root holds the static splay, child group does the curl
+  const th=new THREE.Group();
+  th.position.set(-0.5,-0.16,0.16);
+  th.rotation.z=-0.78;   // splays OUTWARD from the palm's left edge
+  th.rotation.x=-0.3;    // angled forward, in front of the palm
+  const thCurl=new THREE.Group();th.add(thCurl);
+  const t1=new THREE.Mesh(new THREE.BoxGeometry(0.135,0.3,0.135),met);t1.position.y=-0.15;thCurl.add(t1);
+  const tk=new THREE.Mesh(new THREE.SphereGeometry(0.072,12,12),jnt);tk.position.y=-0.3;thCurl.add(tk);
+  const th2=new THREE.Group();th2.position.y=-0.3;
+  const t2=new THREE.Mesh(new THREE.BoxGeometry(0.115,0.26,0.115),met);t2.position.y=-0.13;th2.add(t2);
+  const tt=new THREE.Mesh(new THREE.SphereGeometry(0.055,12,12),jnt);tt.position.y=-0.26;th2.add(tt);
+  thCurl.add(th2);palm.add(th);
+  grp.position.y=0.05;grp.scale.setScalar(1.55);
+  o.sc.add(grp);
+  let t=0;
+  ticks.push(()=>{
+    t+=0.011;
+    // grip cycle: close, hold, open, pause
+    const c=(t%(Math.PI*2))/(Math.PI*2);
+    let g;
+    if(c<0.25) g=c/0.25;                    // closing
+    else if(c<0.5) g=1;                     // holding
+    else if(c<0.75) g=1-(c-0.5)/0.25;       // opening
+    else g=0;                               // rest
+    const e=g*g*(3-2*g);                    // smoothstep
+    fingers.forEach((f,i)=>{
+      f.base.rotation.x=e*1.05+Math.sin(t*0.7+i)*0.02;
+      f.seg2.rotation.x=e*1.15;
+    });
+    // thumb opposes: swings in toward the palm and curls
+    th.rotation.z=-0.78+e*0.3;
+    thCurl.rotation.x=e*0.5;
+    th2.rotation.x=e*0.6;
+    palm.rotation.y=Math.sin(t*0.3)*0.14;
+    grp.rotation.y=-0.35+Math.sin(t*0.2)*0.2;
+    grp.rotation.z=Math.sin(t*0.26)*0.05;
+    o.r.render(o.sc,o.cam);
+  });
+}
+
+/* ---- ECG (2D) ---- */
+function buildWave(){
+  const host=document.getElementById('waveCanvas');if(!host)return;
+  const cv=document.createElement('canvas');
+  Object.assign(cv.style,{width:'100%',height:'100%',display:'block'});
+  host.appendChild(cv);
+  const ctx=cv.getContext('2d');
+  const data=new Array(260).fill(0.5);
+  function ecg(p){
+    if(p<0.10)return 0.5+Math.sin(p*31.4)*0.045;
+    if(p<0.17)return 0.5;
+    if(p<0.20)return 0.5-0.06;
+    if(p<0.225)return 0.5+0.44;
+    if(p<0.255)return 0.5-0.16;
+    if(p<0.33)return 0.5;
+    if(p<0.50)return 0.5+Math.sin((p-0.33)*18.5)*0.11;
+    return 0.5;
+  }
+  function fit(){const r=devicePixelRatio||1;cv.width=host.clientWidth*r;cv.height=host.clientHeight*r;ctx.setTransform(r,0,0,r,0,0);}
+  new ResizeObserver(fit).observe(host);fit();
+  let ph=0,bpm=72;
+  ticks.push(()=>{
+    const w=host.clientWidth,h=host.clientHeight;if(!w)return;
+    ctx.clearRect(0,0,w,h);
+    ctx.strokeStyle='rgba(47,107,107,0.09)';ctx.lineWidth=1;
+    for(let x=0;x<w;x+=24){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke();}
+    for(let y=0;y<h;y+=24){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();}
+    ph+=0.0092;data.shift();data.push(ecg(ph%1));
+    ctx.strokeStyle='#a8544c';ctx.lineWidth=2;ctx.lineJoin='round';ctx.beginPath();
+    data.forEach((v,i)=>{const px=i/(data.length-1)*w,py=h-(0.16*h+v*h*0.68);i?ctx.lineTo(px,py):ctx.moveTo(px,py);});
+    ctx.stroke();
+    // leading dot
+    const lastY=h-(0.16*h+data[data.length-1]*h*0.68);
+    ctx.fillStyle='#a8544c';ctx.beginPath();ctx.arc(w-1,lastY,3,0,7);ctx.fill();
+    ctx.fillStyle='rgba(91,100,107,0.9)';ctx.font='500 11px "IBM Plex Mono",monospace';
+    ctx.fillText(bpm+' BPM   SpO\u2082 98%   ECG II',12,h-16);
+  });
+}
+
+buildHeart();buildPrint();buildBrain();buildDNA();buildArm();buildWave();
+(function loop(){requestAnimationFrame(loop);ticks.forEach(f=>f());})();
+show(0);
+</script>
+</body>
+</html>
